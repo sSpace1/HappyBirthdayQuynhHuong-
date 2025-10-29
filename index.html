@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chúc Mừng Sinh Nhật</title>
+
+
+
+    <style>    
+        body {
+            background-image: url('hinhnen.jpg');
+            background-size: cover;
+            background-size: contain;
+            background-color: #ebc05d; /* Thêm màu nền giống với màu giấy của ảnh */
+            background-position: center;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+            margin: 0;
+            /* Xóa các thuộc tính flex để có thể định vị hộp quà thủ công */
+            overflow: hidden;
+        }
+
+        /* CSS sẽ được đặt ở đây (Xem mục 2) */
+        /* --- CÁC BIẾN (Tùy chỉnh dễ dàng) --- */
+:root {
+    --box-width: 150px;  /* Chiều rộng hộp quà */
+    --box-height: 140px; /* Chiều cao hộp quà */
+    --lid-height: 40px; /* Chiều cao nắp hộp */
+    --ribbon-size: 22px; /* Kích thước ruy băng */
+    --box-main-color: #b51c12;  /* đỏ sậm hơn để ruy băng trắng nổi hơn */
+  --lid-main-color: #9e1a0f;  /* nắp hộp đậm hơn thân một chút */
+  --ribbon-color: #ffffff;    /* ruy băng trắng */
+}
+
+/* --- ĐỊNH DẠNG NỀN --- */
+body {
+    min-height: 100vh;
+    margin: 0;
+    overflow: hidden;
+    background-color: #ebc05d; /* Màu nền giống ảnh giấy cũ */
+    display: flex; /* Dùng flexbox để căn giữa */
+    align-items: center;
+    justify-content: center;
+}
+
+/* --- HỘP QUÀ --- */
+.gift-container {
+    position: relative;
+    top: 0; /* Bỏ giá trị tuyệt đối 'top: 37%;' cũ để căn giữa */
+    left: 0;
+    transform: scale(1); /* Bắt đầu kích thước gốc */
+    cursor: pointer;
+    z-index: 10000;
+    /* Hiệu ứng rung ban đầu */
+    animation: shake 1.5s infinite ease-in-out; 
+}
+
+/* Thân hộp */
+.gift-box {
+    width: var(--box-width);
+    height: var(--box-height);
+    background-color: var(--box-main-color);
+    position: relative;
+    border-radius: 6px; /* Bo góc cho thân hộp */
+    overflow: hidden; /* Đảm bảo ruy băng được cắt theo góc bo */
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+}
+
+/* Ruy băng dọc trên thân */
+.gift-box::before {
+    content: '';
+    position: absolute;
+    width: var(--ribbon-size);
+    height: 100%;
+    background-color: var(--ribbon-color);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1;
+}
+/* Ruy băng ngang trên thân */
+.gift-box::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: var(--ribbon-size);
+    background-color: var(--ribbon-color);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+}
+
+
+/* Nắp hộp */
+.lid {
+    width: calc(var(--box-width) + 20px); /* To hơn thân 1 chút */
+    height: var(--lid-height);
+    background-color: var(--lid-main-color);
+    position: absolute;
+    top: calc(-1 * var(--lid-height));
+    left: -10px;
+    border-radius: 5px; /* Bo góc cho nắp hộp */
+    overflow: hidden; /* Đảm bảo ruy băng được cắt theo góc bo */
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    transition: transform 0.1s ease;
+    z-index: 2;
+}
+
+/* Ruy băng ngang trên nắp */
+.lid::before {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: var(--ribbon-size);
+    background-color: var(--ribbon-color);
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+/* Nơ trên nắp hộp */
+.lid::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: var(--ribbon-color);
+    border: 4px solid white;
+    border-radius: 50%;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 -5px 10px rgba(247, 0, 0, 0.2);
+}
+
+/* --- HIỆU ỨNG KHI BẤM (Kích hoạt bằng JS) --- */
+
+/* Dừng rung khi hộp được mở */
+/* Dừng rung và làm hộp quà biến mất khi mở */
+.gift-container.opened {
+    animation: none;
+    /* Thay vì chỉ dừng rung, ta kích hoạt animation biến mất */
+    animation: disappear 1s forwards;
+    animation-delay: 0.5s; /* Bắt đầu biến mất sau 0.5s */
+    cursor: default;
+}
+
+/* Lời chúc và Nội dung bất ngờ */
+.surprise-content {
+    position: absolute;
+    top: 10%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0); /* Ban đầu siêu nhỏ và ẩn */
+    opacity: 0;
+    z-index: 5;
+    text-align: center;
+    transition: all 1s cubic-bezier(0.68, -0.55, 0.265, 1.55); /* Hiệu ứng nảy */
+    pointer-events: none;
+    color: rgb(255, 255, 255);
+    text-shadow: 0 0 5px #000;
+}
+
+.surprise-content.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.5); /* Phóng to đột ngột */
+}
+
+.message {
+    font-size: 3em;
+    margin-bottom: 0;
+    color: var(--ribbon-color);
+    text-shadow: 0 4px 6px var(--lid-main-color);
+}
+.emojis {
+    font-size: 2em;
+    margin-top: 0;
+}
+
+.surprise-image {
+    max-width: 80%; /* Đảm bảo ảnh không quá lớn */
+    width: 250px;   /* Kích thước mặc định */
+    height: auto;
+    margin-top: 20px; /* Khoảng cách với chữ ở trên */
+    border-radius: 10px; /* Bo góc cho ảnh */
+    border: 3px solid white; /* Thêm viền trắng */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); /* Đổ bóng cho nổi bật */
+}
+
+
+
+
+
+
+
+
+
+
+/* --- HIỆU ỨNG ĐỐM SÁNG THEO CHUỘT --- */
+.sparkle {
+    position: absolute; /* Định vị chính xác theo tọa độ */
+    pointer-events: none; /* Quan trọng: Để không cản trở việc click vào hộp quà */
+    z-index: 9999; /* Đảm bảo nó luôn nằm trên cùng */
+    width: 8px;    /* Kích thước đốm sáng */
+    height: 8px;     /* Kích thước đốm sáng */
+    /* Màu sẽ được JS gán ngẫu nhiên */
+    border-radius: 50%; /* Tạo hình tròn */
+    /* Hiệu ứng tỏa sáng */
+    box-shadow: 0 0 8px var(--sparkle-color, white), 0 0 12px var(--sparkle-color, white);
+    /* Animation biến mất */
+    animation: sparkle-fade 1.5s forwards ease-out; /* Tăng thời gian tồn tại */
+}
+
+@keyframes sparkle-fade {
+    to {
+        /* Khi kết thúc, đốm sáng sẽ thu nhỏ, xoay và mờ dần */
+        transform: scale(0) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+/* --- KHU VỰC HIỂN THỊ ẢNH --- */
+#mediaGrid {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none; /* Ban đầu không tương tác được */
+    z-index: 20; /* Nằm trên các lớp khác */
+}
+
+.media-spot {
+    position: absolute;
+    background-color: rgba(255, 255, 255, 0.1); /* Màu nền chờ */
+    border: 2px dashed white;
+    border-radius: 10px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    background-size: cover;
+    background-position: center;
+    transform: scale(0); /* Ban đầu ẩn đi bằng cách thu nhỏ */
+    opacity: 0;
+    /* Hiệu ứng xuất hiện sẽ được kích hoạt bằng JS */
+}
+
+/* --- VỊ TRÍ CỦA TỪNG ẢNH (Bạn có thể tự do tinh chỉnh ở đây) --- */
+
+#media-spot-1 { top: 6%; left: 2%; width: 8%; aspect-ratio: 720 / 1276; background-image: url('tinnhan1.jpg'); }
+#media-spot-2 { top: 15%; left: 12%; width: 11%; aspect-ratio: 720/707; background-image: url('tinnhan2.jpg'); }
+#media-spot-3 { top: 3%; left: 85%; width: 9%; aspect-ratio: 710/695; background-image: url('tinnhan3.jpg'); } /* Điều chỉnh left để không bị tràn */
+#media-spot-4 { top: 40%; left: 2%; width: 11%; aspect-ratio: 1 / 1; background-image: url('anhchupcung.jpg'); }
+#media-spot-5 { top: 13%; left: 75%; width: 11%; aspect-ratio: 720/802; background-image: url('anhhoibe.jpg'); }
+#media-spot-6 { top: 75%; left: 3%; width: 10%; aspect-ratio: 694/928; background-image: url('anhkiyeu.jpg'); }
+#media-spot-7 { top: 67%; left: 85%; width: 10%; aspect-ratio: 719/1154; background-image: url('anhtuchupx2.jpg'); } /* Điều chỉnh left để không bị tràn */
+#media-spot-8 { top: 82%; left: 70%; width: 16%; aspect-ratio: 1015/598; background-image: url('hinhnenduoi.jpg'); }
+/* --- VỊ TRÍ CHO VIDEO (Thêm mới) --- */
+/* Bạn có thể thay đổi ảnh nền (thumbnail) và vị trí ở đây */
+/* Gợi ý: Bạn nên tạo ảnh thumbnail (ảnh đại diện) cho video và đặt vào đây */
+#media-spot-9 { top: 45%; left: 85%; width: 14%; aspect-ratio: 16/9; background-image: url('Screenshot (1).png'); background-color: #333; }
+#media-spot-10 { top: 86%; left: 15%; width: 13%; aspect-ratio: 16/9; background-image: url('Screenshot (2).png'); background-color: #333; }
+
+
+/* --- HIỆU ỨNG XUẤT HIỆN CHO ẢNH --- */
+/* Lớp 'show' này sẽ được thêm bằng JS */
+#mediaGrid.show .media-spot {
+    opacity: 1;
+    transform: scale(1);
+    cursor: pointer; /* Thêm con trỏ chuột để báo hiệu có thể click */
+    transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55); /* Hiệu ứng nảy lên */
+}
+
+/* Kích hoạt lại tương tác chuột khi ảnh đã hiện */
+#mediaGrid.show {
+    pointer-events: auto;
+}
+
+/* Tạo độ trễ khác nhau cho mỗi ảnh để chúng xuất hiện lần lượt */
+#mediaGrid.show #media-spot-1 { transition-delay: 0.2s; }
+#mediaGrid.show #media-spot-2 { transition-delay: 0.4s; }
+#mediaGrid.show #media-spot-3 { transition-delay: 0.6s; }
+#mediaGrid.show #media-spot-4 { transition-delay: 0.8s; }
+#mediaGrid.show #media-spot-5 { transition-delay: 1.0s; }
+#mediaGrid.show #media-spot-6 { transition-delay: 1.2s; }
+#mediaGrid.show #media-spot-7 { transition-delay: 1.4s; }
+#mediaGrid.show #media-spot-8 { transition-delay: 1.6s; }
+#mediaGrid.show #media-spot-9 { transition-delay: 1.8s; }
+#mediaGrid.show #media-spot-10 { transition-delay: 2.0s; }
+
+/* Thêm icon play cho video */
+.media-spot[data-video-src]::after {
+    content: '▶';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 3em;
+    color: rgba(255, 255, 255, 0.8);
+    text-shadow: 0 0 10px black;
+    pointer-events: none; /* Để không cản trở click */
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+.media-spot[data-video-src]:hover::after { opacity: 1; }
+
+/* --- MODAL/LIGHTBOX XEM ẢNH --- */
+.modal {
+    display: none; /* Ẩn theo mặc định */
+    position: fixed;
+    z-index: 20000; /* Nằm trên tất cả mọi thứ */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.85); /* Nền đen mờ */
+    animation: fadeIn 0.5s;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal-content {
+    margin: auto;
+    display: block;
+    max-width: 80%;
+    max-height: 80vh; /* Giới hạn chiều cao ảnh */
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+/* Container cho video trong modal */
+.video-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80%;
+    max-width: 960px; /* Giới hạn chiều rộng video */
+    aspect-ratio: 16 / 9; /* Tỷ lệ 16:9 phổ biến */
+}
+.video-container iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+.video-container video {
+    width: 100%;
+    height: 100%;
+    background-color: #000;
+}
+
+.modal-caption {
+    margin: auto;
+    display: block;
+    width: 80%;
+    max-width: 700px;
+    text-align: center;
+    color: #ccc;
+    padding: 20px 0;
+    font-size: 1.2em;
+    position: absolute;
+    bottom: 5%;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.close-modal {
+    position: absolute;
+    top: 15px;
+    right: 35px;
+    color: #f1f1f1;
+    font-size: 40px;
+    font-weight: bold;
+    transition: 0.3s;
+    cursor: pointer;
+}
+
+/* --- HIỆU ỨNG MƯA SAO BĂNG --- */
+.firework {
+    position: absolute;
+    width: 6px; /* độ rộng hạt pháo hoa */
+    height: 51px;     /* Tăng chiều cao để tạo hiệu ứng rơi dài */
+    border-radius: 50%;      /* Tạo hình tròn */
+    opacity: 1;                 /* Bắt đầu với độ mờ đầy đủ */
+    pointer-events: none;        
+    animation-timing-function: ease-out;          /* Giảm tốc khi rơi */
+    /* Hiệu ứng tỏa sáng cho pháo hoa */
+    box-shadow: 0 0 5px var(--firework-color), 0 0 10px var(--firework-color);            /* Màu sẽ được JS gán ngẫu nhiên */
+}
+
+@keyframes firework-explode {
+    0% {
+        /* Bắt đầu từ tâm, kích thước gốc */
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(100vh) scale(0.5); /* Rơi xuống hết màn hình và nhỏ lại */
+        opacity: 0;
+    }
+}
+
+
+
+
+/* --- KEYFRAMES (Định nghĩa chuyển động) --- */
+
+/* 1. Hiệu ứng rung lắc (ban đầu) */
+@keyframes shake {
+    0%, 100% { transform: rotate(0) scale(1); }
+    25% { transform: rotate(5deg) scale(1); }
+    75% { transform: rotate(-5deg) scale(1); }
+}
+
+/* 2. Hoạt ảnh mở nắp */
+.gift-container.opened #lid {
+    animation: openLid 1s ease-out forwards;
+}
+
+@keyframes openLid {
+    0%   { top: calc(-1 * var(--lid-height)); transform: rotate(0); }
+    40%  { top: -100px; transform: rotate(20deg); }
+    100% { top: -400px; transform: rotate(60deg) translateX(150px); opacity: 0; }
+}
+
+/* 3. Hoạt ảnh làm hộp quà biến mất (BỊ THIẾU) */
+@keyframes disappear {
+    from {
+        opacity: 1;
+        transform: scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+}
+
+    </style>
+</head>
+<body>
+    
+    <div class="background"></div>
+
+    <div class="gift-container" id="giftContainer">
+        <div class="lid" id="lid"></div>
+        <div class="gift-box"></div>
+    </div>
+    
+    <div class="surprise-content" id="surpriseContent">
+        <h1 class="message">Happy Birthday Nguyễn Quỳnh Hương!!</h1>
+        <h2 class="emojis">🎉30/10/2025🎂🎈</h2>
+    </div>
+
+<div id="mediaGrid">
+        <div class="media-spot" id="media-spot-1" data-caption="23/3/2025. Những dòng tin nhắn đầu tiên"></div>
+        <div class="media-spot" id="media-spot-2" data-caption="23/3/2025. Mới đầu ngại vl"></div>
+        <div class="media-spot" id="media-spot-3" data-caption="23/3/2025. Đoạn này sợ Quỳnh Hương kh cho làm quen"></div>
+        <div class="media-spot" id="media-spot-4" data-caption="Lần đầu chụp cùng nhau"></div>
+        <div class="media-spot" id="media-spot-5" data-caption="Quỳnh Hương hồi bé này, cute ác"></div>
+        <div class="media-spot" id="media-spot-6" data-caption="Ảnh bạn chụp kỉ yếu, xinh thì thôi nhé luôn"></div>
+        <div class="media-spot" id="media-spot-7" data-caption="Khoác quả khăn trắng vibe mùa đông!!! *Đắm đuối*"></div>
+        <div class="media-spot" id="media-spot-8" data-caption="Khi nhìn thấy tâm này và hình nền thật sự t rất cảm động , cảm ơn mom nhìu"></div>
+        <!-- Thêm 2 vị trí cho video -->
+        <div class="media-spot" id="media-spot-9" data-video-src="7158167128491.mp4" data-caption="Rất vui khi rủ dc Quỳnh Hương đi chơi nhân ngày sinh nhật teo"></div>
+        <div class="media-spot" id="media-spot-10" data-video-src="7158166865257.mp4" data-caption="Vui ác"></div>
+    </div>
+    <!-- Vùng chứa cho pháo hoa -->
+  
+    <!-- Modal/Lightbox để xem ảnh -->
+    <div id="imageModal" class="modal">
+        <span class="close-modal" id="closeModal">&times;</span>
+        <div class="video-container" id="videoContainer"></div>
+        <img class="modal-content" id="modalImage">
+        <div id="modalCaption" class="modal-caption"></div>
+    </div>
+
+    <audio id="birthdaySong" src=" Happy Birthday Song___-[AudioTrimmer.com].mp3" preload="auto"></audio>     
+    <script>
+        /* JavaScript sẽ được đặt ở đây (Xem mục 3) */const giftContainer = document.getElementById('giftContainer');
+const lid = document.getElementById('lid');
+const surpriseContent = document.getElementById('surpriseContent');
+const birthdaySong = document.getElementById('birthdaySong');
+const mediaGrid = document.getElementById('mediaGrid');
+
+let clicks = 0;
+let resetTimer = null;
+const RESET_MS = 1500; // Thời gian tối đa giữa 2 lần bấm
+
+// Lắng nghe sự kiện click
+giftContainer.addEventListener('click', () => {
+    // Dừng nếu hộp đã mở
+    if (giftContainer.classList.contains('opened')) {
+        return;
+    }
+
+    // 1. Hiệu ứng nắp nhấp nháy khi bấm
+    lid.style.top = `calc(-${parseFloat(getComputedStyle(lid).height) + 5}px)`; // Đẩy lên 5px
+    setTimeout(() => { lid.style.top = `calc(-${parseFloat(getComputedStyle(lid).height)}px)`; }, 100);
+
+    // 2. Đếm click
+    clicks++;
+    
+    // Reset bộ đếm nếu quá lâu không bấm
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => { clicks = 0; }, RESET_MS);
+
+    // 3. KÍCH HOẠT KHI ĐỦ 3 LẦN BẤM
+    if (clicks >= 3) {
+        clicks = 0;
+        clearTimeout(resetTimer);
+
+        // A. Đặt trạng thái mở để kích hoạt CSS Animation
+        giftContainer.classList.add('opened');
+
+        // B. Hiện nội dung bất ngờ (sau 0.5s để nắp có thời gian bay)
+        setTimeout(() => {
+            surpriseContent.classList.add('show');
+        }, 500); 
+
+        // C. Phát nhạc
+        // Phải dùng .catch để tránh lỗi nếu trình duyệt chặn tự động phát
+        birthdaySong.play().catch(e => console.error("Lỗi phát nhạc:", e));
+
+        // D. Kích hoạt hiệu ứng pháo hoa
+        // Bắt đầu hiệu ứng pháo hoa xoay quanh chữ sau 1 giây
+        setTimeout(startFallingSparks, 1000);
+
+        // E. Hiện 8 ô ảnh sau 1.2 giây
+        setTimeout(() => {
+            mediaGrid.classList.add('show');
+        }, 1200);
+    }
+});
+
+function startFallingSparks() {
+    const colors = ['#FFD700', '#FF4500', '#ADFF2F', '#1E90FF', '#FF69B4', '#FFFFFF'];
+
+    // Lặp lại việc tạo một hạt rơi mới mỗi 50ms
+    setInterval(() => {
+        const spark = document.createElement('div');
+        spark.classList.add('firework');
+
+        // Gán màu ngẫu nhiên
+        const randomColor = colors[Math.floor(Math.random() * colors.length)];
+        spark.style.backgroundColor = randomColor;
+        spark.style.setProperty('--firework-color', randomColor);
+
+        // Đặt vị trí bắt đầu ngẫu nhiên ở phía trên màn hình
+        spark.style.left = Math.random() * window.innerWidth + 'px';
+        spark.style.top = '-50px'; // Bắt đầu từ bên ngoài màn hình một chút
+
+        // Áp dụng animation và tự hủy
+        const duration = Math.random() * 3 + 2; // Thời gian rơi ngẫu nhiên (2s - 5s)
+        const delay = Math.random() * 2; // Độ trễ ngẫu nhiên để các hạt không rơi cùng lúc
+        spark.style.animation = `firework-explode ${duration}s ${delay}s linear forwards`;
+
+        document.body.appendChild(spark);
+        setTimeout(() => spark.remove(), (duration + delay) * 1000);
+    }, 50); // Cứ 50ms tạo một hạt mới
+};
+
+/* --- LOGIC CHO HIỆU ỨNG ĐỐM SÁNG THEO CHUỘT --- */
+document.addEventListener('mousemove', (e) => {
+    // Tạo một phần tử đốm sáng mới
+    const sparkle = document.createElement('div');
+    sparkle.classList.add('sparkle');
+
+    // --- THÊM MÀU SẮC NGẪU NHIÊN ---
+    const colors = ['#FFD700', '#FF4500', '#ADFF2F', '#1E90FF', '#FF69B4', '#FFFFFF'];
+    const randomColor = colors[Math.floor(Math.random() * colors.length)];
+    sparkle.style.backgroundColor = randomColor;
+    // Cập nhật biến CSS để box-shadow cũng có màu tương ứng
+    sparkle.style.setProperty('--sparkle-color', randomColor);
+
+    // Lấy tọa độ của chuột
+    const mouseX = e.clientX;
+    const mouseY = e.clientY;
+
+    // Thêm một chút ngẫu nhiên vào vị trí để hiệu ứng tự nhiên hơn
+    const randomX = (Math.random() - 0.5) * 20;
+    const randomY = (Math.random() - 0.5) * 20;
+
+    // Đặt vị trí cho đốm sáng
+    sparkle.style.left = mouseX + randomX + 'px';
+    sparkle.style.top = mouseY + randomY + 'px';
+
+    // Thêm đốm sáng vào trang
+    document.body.appendChild(sparkle);
+
+    // Tự động xóa đốm sáng sau khi animation kết thúc (1500ms)
+    // để tránh làm chậm trang web
+    setTimeout(() => {
+        sparkle.remove();
+    }, 1500);
+});
+
+/* --- LOGIC CHO MODAL/LIGHTBOX XEM ẢNH --- */
+const modal = document.getElementById("imageModal");
+const modalImg = document.getElementById("modalImage");
+const captionText = document.getElementById("modalCaption");
+const videoContainer = document.getElementById("videoContainer");
+const closeModal = document.getElementById("closeModal");
+
+// Lấy tất cả các ảnh trong grid
+const mediaSpots = document.querySelectorAll(".media-spot");
+
+// Gắn sự kiện click cho từng ảnh
+mediaSpots.forEach(spot => {
+    spot.addEventListener('click', function() {
+        const videoSrc = this.getAttribute('data-video-src');
+        const caption = this.getAttribute('data-caption');
+
+        modal.style.display = "block";
+        captionText.innerHTML = caption;
+
+        if (videoSrc) {
+            // --- XỬ LÝ VIDEO ---
+            modalImg.style.display = 'none'; // Ẩn phần tử ảnh
+            videoContainer.style.display = 'block'; // Hiện container video
+
+            videoContainer.innerHTML = '';
+
+            // Kiểm tra xem là link YouTube hay file MP4
+            if (videoSrc.includes('youtube.com') || videoSrc.includes('youtu.be')) {
+                // --- XỬ LÝ VIDEO YOUTUBE (Tạo iframe) ---
+                const iframe = document.createElement('iframe');
+                iframe.setAttribute('src', videoSrc + "?autoplay=1");
+                iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+                iframe.setAttribute('allowfullscreen', '');
+                videoContainer.appendChild(iframe);
+            } else {
+                // --- XỬ LÝ VIDEO MP4 (Tạo thẻ video) ---
+                const videoPlayer = document.createElement('video');
+                videoPlayer.setAttribute('src', videoSrc);
+                videoPlayer.setAttribute('controls', ''); // Hiện các nút điều khiển (play, pause, âm lượng)
+                videoPlayer.setAttribute('autoplay', ''); // Tự động phát
+                videoPlayer.setAttribute('playsinline', ''); // Giúp phát trên iOS
+                videoContainer.appendChild(videoPlayer);
+            }
+        } else {
+            // --- XỬ LÝ ẢNH (như cũ) ---
+            videoContainer.style.display = 'none'; // Ẩn container video
+            modalImg.style.display = 'block'; // Hiện phần tử ảnh
+
+            const style = window.getComputedStyle(this);
+            const bgImage = style.getPropertyValue('background-image');
+            const imageUrl = bgImage.slice(5, -2); // Bỏ 'url("' và '")'
+            modalImg.src = imageUrl;
+        }
+    });
+});
+
+function stopVideoAndCloseModal() {
+    modal.style.display = "none";
+    // Dừng video bằng cách xóa nội dung của container
+    videoContainer.innerHTML = '';
+}
+
+// Sự kiện đóng modal khi bấm nút (x)
+closeModal.onclick = stopVideoAndCloseModal;
+
+// Sự kiện đóng modal khi bấm vào nền mờ
+window.onclick = function(event) {
+    if (event.target == modal) {
+        stopVideoAndCloseModal();
+    }
+}
+    </script>
+</body>
+</html> 
